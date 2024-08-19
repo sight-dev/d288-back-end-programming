@@ -8,6 +8,7 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.util.Date;
+import java.util.HashSet;
 import java.util.Set;
 
 @Entity
@@ -19,25 +20,25 @@ public class Customer {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name="customer_id")
+    @Column(name="customer_id", nullable = false)
     private Long id;
 
-    @Column(name="customer_first_name")
+    @Column(name="customer_first_name", nullable = false)
     private String firstName;
 
-    @Column(name="customer_last_name")
+    @Column(name="customer_last_name", nullable = false)
     private String lastName;
 
-    @Column(name="address")
+    @Column(name="address", nullable = false)
     private String address;
 
-    @Column(name="postal_code")
+    @Column(name="postal_code", nullable = false)
     private String postal_code;
 
-    @Column(name="phone")
+    @Column(name="phone", nullable = false)
     private String phone;
 
-    @Column(name="create_date")
+    @Column(name="create_date", updatable = false)
     @CreationTimestamp
     private Date createDate;
 
@@ -46,11 +47,11 @@ public class Customer {
     private Date lastUpdate;
 
     @ManyToOne
-    @JoinColumn(name="division_id")
+    @JoinColumn(name="division_id", nullable = false, updatable = false)
     private Division division;
 
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "customer")
-    private Set<Cart> carts;
+    private Set<Cart> carts = new HashSet<>();
 
     public void add(Cart cart) {
         carts.add(cart);
