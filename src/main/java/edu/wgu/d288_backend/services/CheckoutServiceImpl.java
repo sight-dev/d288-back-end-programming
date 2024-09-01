@@ -28,10 +28,18 @@ public class CheckoutServiceImpl implements CheckoutService {
     @Override
     @Transactional
     public PurchaseResponse placeOrder(Purchase purchase) {
-
         Cart cart = purchase.getCart();
         Customer customer = purchase.getCustomer();
         Set<CartItem> cartItems = purchase.getCartItems();
+        
+        if (cartItems.isEmpty()) {
+            return new PurchaseResponse("Cart is empty");
+        }
+
+        if (cart.getParty_size() < 1) {
+            return new PurchaseResponse("Invalid party size");
+        }
+
         String orderTrackingNumber = generateOrderTrackingNumber();
 
         cartItems.forEach(item -> {
@@ -41,10 +49,9 @@ public class CheckoutServiceImpl implements CheckoutService {
 
         cart.setOrderTrackingNumber(orderTrackingNumber);
         cart.setStatus(StatusType.ordered);
-        customer.add(cart);
+        cart.setCustomer(customer);
 
         cartRepository.save(cart);
-        customerRepository.save(customer);
 
         return new PurchaseResponse(orderTrackingNumber);
     }
